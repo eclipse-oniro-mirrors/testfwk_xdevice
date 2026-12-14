@@ -64,8 +64,7 @@ class JsonParser:
     def _do_parse(self, path_or_content):
         try:
             if path_or_content.find("{") != -1:
-                json_content = json.loads(
-                    path_or_content, encoding="utf-8")
+                json_content = json.loads(path_or_content)
             else:
                 if not os.path.exists(path_or_content):
                     raise ParamError(ErrorMessage.Common.Code_0101027.format(path_or_content))
@@ -131,7 +130,7 @@ class JsonParser:
         return driver.get("type", "") if driver else ""
 
     def get_test_suite_name(self):
-        return getattr(self.config, "testSuiteName", "AppTest")
+        return getattr(self.config, "test_suite_name", "") or "AppTest"
 
     def get_test_case_list(self):
         return getattr(self.config, "test_case_list", [])
