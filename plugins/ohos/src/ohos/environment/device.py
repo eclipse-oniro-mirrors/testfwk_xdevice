@@ -830,22 +830,14 @@ class Device(IDevice):
         else:
             command = command.strip()
             cmd.extend(command.split(" "))
-        if platform.system() == "Darwin":
-            # 执行spawn模式
-            if isinstance(cmd, list):
-                cmd = " ".join(cmd)
-            unix_shell = '/bin/sh'
-            cmd = [unix_shell, "-c"] + [cmd]
-            close_fds = False
-            preexec_fn = None
-        elif platform.system() == "Windows":
+        # 守护命令尾部"&"须由设备侧shell解析, 故argv直达设备不做宿主壳包裹; macOS无需特判, 共用setsid分支
+        if platform.system() == "Windows":
             close_fds = True
             preexec_fn = None
         else:
             close_fds = True
             preexec_fn = os.setsid
-
-        process = subprocess.Popen(cmd, stdout=subprocess.PIPE, shell=False, close_fds=close_fds, preexec_fn=preexec_fn)
+        process = subprocess.Popen(cmd, stdout=subprocess.PIPE, close_fds=close_fds, preexec_fn=preexec_fn)
         return process
 
     def check_advance_option(self, extend_value, **kwargs):
