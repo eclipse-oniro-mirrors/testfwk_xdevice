@@ -790,8 +790,15 @@ class ValidatorTestDriver(IDriver):
                 do_module_kit_teardown(request)
 
     def _get_driver_config(self, json_config):
-        self.xml_path = \
-            get_config_value("xml_path", json_config.get_driver(), False)
+        self.xml_path = get_config_value("xml_path", json_config.get_driver(), False)
+        device = getattr(self.config, 'device', None)
+        specify_user_id = getattr(device, ConfigConst.specify_user_id, None) if device else None
+        if self.xml_path and specify_user_id:
+            self.xml_path = re.sub(
+                r'(/data/app/el2/)\d+(/)',
+                r'\g<1>{}\g<2>'.format(specify_user_id),
+                self.xml_path
+            )
 
     def __result__(self):
         return self.result if os.path.exists(self.result) else ""
